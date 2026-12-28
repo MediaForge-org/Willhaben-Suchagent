@@ -125,3 +125,22 @@ def test_challenge_page_raises_challenge_detected() -> None:
 
     with pytest.raises(ChallengeDetectedError):
         WillhabenMarketplaceParser().parse(body)
+
+
+def test_ignored_category_is_an_error_instead_of_an_unfiltered_result() -> None:
+    state = {
+        "props": {
+            "pageProps": {
+                "searchResult": {
+                    "verticalId": 5,
+                    "rowsReturned": 0,
+                    "breadcrumbs": [{"displayName": "Startseite"}, {"displayName": "Marktplatz"}],
+                }
+            }
+        }
+    }
+    html = f'<script id="__NEXT_DATA__">{json.dumps(state)}</script>'
+
+    assert WillhabenMarketplaceParser().parse(html) == []
+    with pytest.raises(ParseError, match="category"):
+        WillhabenMarketplaceParser().parse(html, category_requested=True)

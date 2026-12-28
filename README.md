@@ -420,12 +420,11 @@ Bild-URL abhängig machen. Ein noch funktionsloser „Anschreiben“-Button wird
 `location` unterstützt die österreichischen Bundesländer und Wien sowie deren bestätigte
 numerische `areaId`. Freie Umkreis-, Bezirks- oder Ortsnamensuchen werden nicht geraten.
 
-Als `marketplace_category` werden aktuell die anhand der öffentlichen Antwortstruktur
-bestätigten Kategorien akzeptiert: Bücher / Filme / Musik, Computer / Software,
-Dienstleistungen, Freizeit / Instrumente / Kulinarik, KFZ-Zubehör / Motorradteile, Mode /
-Accessoires, Smartphones / Telefonie und Wohnen / Haushalt / Gastronomie. Akzeptiert werden
-Name, numerische Kategorie-ID oder SEO-Segment wie `computer-software-5824`. Unbekannte
-Filter führen kontrolliert zu einem Providerfehler, statt still breiter zu suchen.
+Als `marketplace_category` werden alle 19 Hauptkategorien des Marktplatzes akzeptiert, als
+Name, numerische Kategorie-ID oder SEO-Segment wie `computer-software-5824`. Unterkategorien
+werden als SEO-Pfad aus einem importierten Suchlink übernommen (z. B.
+`smartphones-handys-2722`). Ignoriert willhaben eine unbekannte Kategorie und liefert den
+ganzen Marktplatz, führt das zu einem Providerfehler, statt still breiter zu suchen.
 
 Jede Anfrage setzt `sort=1`, in der öffentlichen Antwort als `published.descending` /
 „Aktualität“ bezeichnet. Es wird höchstens die erste öffentliche Ergebnisseite verarbeitet;

@@ -25,47 +25,31 @@ _REGION_IDS = {
     "andere lander": "22000",
 }
 
-# These top-level categories and SEO paths were present in the captured public search state.
-_CATEGORY_PATHS = {
-    "387": "buecher-filme-musik-387",
-    "buecher-filme-musik": "buecher-filme-musik-387",
-    "bucher-filme-musik": "buecher-filme-musik-387",
-    "buecher / filme / musik": "buecher-filme-musik-387",
-    "bucher / filme / musik": "buecher-filme-musik-387",
-    "5824": "computer-software-5824",
-    "computer-software": "computer-software-5824",
-    "computer / software": "computer-software-5824",
-    "537": "dienstleistungen-537",
-    "dienstleistungen": "dienstleistungen-537",
-    "6462": "freizeit-instrumente-kulinarik-6462",
-    "freizeit-instrumente-kulinarik": "freizeit-instrumente-kulinarik-6462",
-    "freizeit / instrumente / kulinarik": "freizeit-instrumente-kulinarik-6462",
-    "6142": "kfz-zubehoer-motorradteile-6142",
-    "kfz-zubehor-motorradteile": "kfz-zubehoer-motorradteile-6142",
-    "kfz-zubehoer-motorradteile": "kfz-zubehoer-motorradteile-6142",
-    "kfz-zubehor / motorradteile": "kfz-zubehoer-motorradteile-6142",
-    "3275": "mode-accessoires-3275",
-    "mode-accessoires": "mode-accessoires-3275",
-    "mode / accessoires": "mode-accessoires-3275",
-    "2691": "smartphones-telefonie-2691",
-    "smartphones-telefonie": "smartphones-telefonie-2691",
-    "smartphones / telefonie": "smartphones-telefonie-2691",
-    "5387": "wohnen-haushalt-gastronomie-5387",
-    "wohnen-haushalt-gastronomie": "wohnen-haushalt-gastronomie-5387",
-    "wohnen / haushalt / gastronomie": "wohnen-haushalt-gastronomie-5387",
-}
-
+# All top-level categories; every SEO path was confirmed against the public site (2026-12-28).
 SUPPORTED_MARKETPLACE_CATEGORIES = (
+    ("Antiquitäten & Kunst", "antiquitaeten-kunst-6941"),
+    ("Baby & Kind", "baby-kind-3928"),
+    ("Beauty, Gesundheit & Wellness", "beauty-gesundheit-wellness-3076"),
+    ("Boote, Yachten & Jetskis", "boote-yachten-jetskis-5007823"),
     ("Bücher, Filme & Musik", "buecher-filme-musik-387"),
     ("Computer & Software", "computer-software-5824"),
     ("Dienstleistungen", "dienstleistungen-537"),
     ("Freizeit, Instrumente & Kulinarik", "freizeit-instrumente-kulinarik-6462"),
+    ("Games & Konsolen", "games-konsolen-2785"),
+    ("Haus, Garten & Werkstatt", "haus-garten-werkstatt-3541"),
+    ("Kameras, TV & Multimedia", "kameras-tv-multimedia-6808"),
     ("KFZ-Zubehör & Motorradteile", "kfz-zubehoer-motorradteile-6142"),
     ("Mode & Accessoires", "mode-accessoires-3275"),
     ("Smartphones & Telefonie", "smartphones-telefonie-2691"),
+    ("Spielen & Spielzeug", "spielen-spielzeug-5136"),
+    ("Sport & Sportgeräte", "sport-sportgeraete-4390"),
+    ("Tiere & Tierbedarf", "tiere-tierbedarf-4915"),
+    ("Uhren & Schmuck", "uhren-schmuck-2409"),
     ("Wohnen, Haushalt & Gastronomie", "wohnen-haushalt-gastronomie-5387"),
 )
 _CATEGORY_SEGMENT_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+# Single-segment subcategory links such as "smartphones-handys-2722" end in the category ID.
+_CATEGORY_ID_SEGMENT_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9]+$")
 
 
 SUPPORTED_MARKETPLACE_LOCATIONS = (
@@ -84,6 +68,27 @@ SUPPORTED_MARKETPLACE_LOCATIONS = (
 def _normalized_key(value: object) -> str:
     text = unicodedata.normalize("NFKD", str(value).strip().casefold())
     return "".join(character for character in text if not unicodedata.combining(character))
+
+
+def _category_aliases(label: str, path: str) -> set[str]:
+    """Accepted spellings: ID, SEO slug without ID, and the display name."""
+
+    slug, category_id = path.rsplit("-", 1)
+    name = _normalized_key(label)
+    return {
+        category_id,
+        slug,
+        slug.replace("ae", "a").replace("oe", "o").replace("ue", "u"),
+        name,
+        name.replace(", ", " / ").replace(" & ", " / "),
+    }
+
+
+_CATEGORY_PATHS = {
+    alias: path
+    for label, path in SUPPORTED_MARKETPLACE_CATEGORIES
+    for alias in _category_aliases(label, path)
+}
 
 
 _AREA_ID_TO_LOCATION = {
@@ -165,21 +170,17 @@ class MarketplaceSearchBuilder:
         raw = str(category).strip().casefold()
         if raw in _CATEGORY_PATHS.values():
             return raw
-        # A deep, multi-segment category path (e.g. "apple/iphone-13-mini-5009987") is only
-        # ever produced by our own URL importer parsing a real public Willhaben search URL
-        # (see agent/app/willhaben/search_url_import.py) — never guessed from free text. A
-        # single unverified segment (no "/") must still match the known top-level list above.
-        if self._is_deep_category_path(raw):
+        # Subcategory paths come from real Willhaben URLs (see search_url_import.py). Willhaben
+        # ignores unknown IDs, so the parser additionally checks that the filter was applied.
+        if self.is_category_path(raw):
             return raw
         raise UnsupportedMarketplaceSearch(
             "marketplace_category must be a supported name, ID, or SEO category segment"
         )
 
     @staticmethod
-    def _is_deep_category_path(value: str) -> bool:
-        if "/" not in value:
-            return False
+    def is_category_path(value: str) -> bool:
         segments = value.split("/")
-        return len(segments) >= 2 and all(
-            _CATEGORY_SEGMENT_RE.match(segment) for segment in segments
-        )
+        if len(segments) == 1:
+            return _CATEGORY_ID_SEGMENT_RE.match(value) is not None
+        return all(_CATEGORY_SEGMENT_RE.match(segment) for segment in segments)

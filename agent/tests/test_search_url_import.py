@@ -114,6 +114,7 @@ def test_default_sort_value_is_not_reported() -> None:
         "https://www.willhaben.at/iad/kaufen-und-verkaufen/marktplatz/apple/../../etc",
         "https://www.willhaben.at/iad/kaufen-und-verkaufen/marktplatz/Apple/UPPERCASE-1",
         "not a url",
+        "https://www.willhaben.at/iad/kaufen-und-verkaufen/marktplatz/ohne-kategorie-id",
         "",
     ],
 )

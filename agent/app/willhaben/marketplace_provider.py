@@ -82,7 +82,10 @@ class WillhabenMarketplaceProvider(ListingProvider):
         ):
             raise ParseError("Willhaben returned an unexpected content type")
         try:
-            listings = self.parser.parse(response.text)
+            listings = self.parser.parse(
+                response.text,
+                category_requested="marketplace_category" in search_definition.category_filters,
+            )
         except ChallengeDetectedError:
             logger.warning("marketplace_challenge_detected search_id=%s", search_definition.id)
             raise

@@ -5,6 +5,7 @@ import pytest
 
 from agent.app.core.models import SearchCategory, SearchDefinition
 from agent.app.willhaben.marketplace_search import (
+    SUPPORTED_MARKETPLACE_CATEGORIES,
     MarketplaceSearchBuilder,
     UnsupportedMarketplaceSearch,
     region_name_for_area_id,
@@ -83,7 +84,7 @@ def test_search_builder_rejects_unverified_filters() -> None:
 
     with pytest.raises(UnsupportedMarketplaceSearch):
         MarketplaceSearchBuilder().build(
-            _search(category_filters={"marketplace_category": "unbestaetigt-9999"})
+            _search(category_filters={"marketplace_category": "unbestaetigt"})
         )
 
 
@@ -116,8 +117,26 @@ def test_search_builder_accepts_deep_category_path_with_optional_keyword() -> No
 def test_search_builder_rejects_single_segment_unverified_deep_looking_category() -> None:
     with pytest.raises(UnsupportedMarketplaceSearch):
         MarketplaceSearchBuilder().build(
-            _search(category_filters={"marketplace_category": "erfundene-kategorie-1234"})
+            _search(category_filters={"marketplace_category": "erfundene-kategorie"})
         )
+
+
+@pytest.mark.parametrize(("label", "path"), SUPPORTED_MARKETPLACE_CATEGORIES)
+def test_search_builder_accepts_every_listed_category(label: str, path: str) -> None:
+    for value in (label, path, path.rsplit("-", 1)[1], path.rsplit("-", 1)[0]):
+        request = MarketplaceSearchBuilder().build(
+            _search(category_filters={"marketplace_category": value})
+        )
+
+        assert request.url.path.endswith(f"/marktplatz/{path}")
+
+
+def test_search_builder_accepts_single_segment_subcategory_with_id() -> None:
+    request = MarketplaceSearchBuilder().build(
+        _search(category_filters={"marketplace_category": "smartphones-handys-2722"})
+    )
+
+    assert request.url.path.endswith("/marktplatz/smartphones-handys-2722")
 
 
 def test_search_builder_rejects_path_traversal_style_category_segments() -> None:

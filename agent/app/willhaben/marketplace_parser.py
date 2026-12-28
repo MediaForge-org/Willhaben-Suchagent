@@ -66,7 +66,7 @@ class _NextDataParser(HTMLParser):
 class WillhabenMarketplaceParser:
     """Parse public Next.js page state and map Marketplace adverts to Listings."""
 
-    def parse(self, html: str) -> list[Listing]:
+    def parse(self, html: str, *, category_requested: bool = False) -> list[Listing]:
         self.raise_for_challenge(html)
         if not html.strip():
             raise ParseError("Willhaben returned an empty response")
@@ -86,6 +86,12 @@ class WillhabenMarketplaceParser:
 
         if not isinstance(search_result, dict) or search_result.get("verticalId") != 5:
             raise ParseError("Response is not a Willhaben Marketplace search result")
+
+        # For an unknown category Willhaben silently returns the whole Marketplace; the
+        # breadcrumbs then end at "Startseite → Marktplatz".
+        breadcrumbs = search_result.get("breadcrumbs")
+        if category_requested and isinstance(breadcrumbs, list) and len(breadcrumbs) <= 2:
+            raise ParseError("Willhaben ignored the requested category")
 
         raw_list = search_result.get("advertSummaryList")
         if raw_list is None and search_result.get("rowsReturned") == 0:

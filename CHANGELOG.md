@@ -10,6 +10,11 @@ E-Mail mit wiederverwendbaren Benachrichtigungszielen, Firefox-Popup/-Dashboard,
 Backup/Restore, portable Windows-/Linux-Release-Pakete ohne benötigtes Python/Node
 beim Endbenutzer.
 
+### Behoben
+
+- Alle 19 Marktplatz-Hauptkategorien sind wählbar; Suchlinks aus den bisher fehlenden
+  Kategorien und aus einteiligen Unterkategorien schlagen nicht mehr bei jeder Prüfung fehl.
+
 ### Hinzugefügt
 
 - Wiederverwendbare Benachrichtigungsziele (mehrere ntfy-/Discord-/E-Mail-Ziele,

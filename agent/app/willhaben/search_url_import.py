@@ -16,6 +16,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 from agent.app.willhaben.marketplace_search import (
     SUPPORTED_MARKETPLACE_CATEGORIES,
+    MarketplaceSearchBuilder,
     region_name_for_area_id,
 )
 
@@ -91,7 +92,9 @@ def parse_marketplace_search_url(url: str) -> ImportedSearchDraft:
     category_label: str | None = None
     if category_segment:
         segments = category_segment.split("/")
-        if not all(_SEGMENT_RE.match(segment) for segment in segments):
+        if not all(_SEGMENT_RE.match(segment) for segment in segments) or not (
+            MarketplaceSearchBuilder.is_category_path(category_segment)
+        ):
             raise InvalidSearchUrlError("Der Kategoriepfad in der Willhaben-URL ist ungültig.")
         category_path = "/".join(segments)
         category_label = _humanize_category_path(segments)
