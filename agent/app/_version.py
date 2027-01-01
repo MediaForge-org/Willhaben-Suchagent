@@ -5,4 +5,4 @@ identically from a source checkout, a venv install, and a PyInstaller-frozen
 binary, where ``importlib.metadata`` lookups can be unreliable.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"

@@ -21,7 +21,7 @@ Für Entwickler-/Quellcode-Informationen siehe [README.md](README.md).
 
 ## Installation — Windows
 
-1. Das Release-Paket (`Willhaben-Suchagent-1.0.0-windows-x86_64.zip`) an einen
+1. Das Release-Paket (`Willhaben-Suchagent-1.0.1-windows-x86_64.zip`) an einen
    beliebigen Ort entpacken, z. B. auf den Desktop oder in einen eigenen
    Programme-Ordner. Der Pfad darf Leerzeichen enthalten und auf einem beliebigen
    Laufwerk liegen.
@@ -30,7 +30,7 @@ Für Entwickler-/Quellcode-Informationen siehe [README.md](README.md).
    Administratorrechte nötig.
 3. Firefox öffnen, `about:addons` aufrufen, das Zahnrad-Symbol → "Add-on aus Datei
    installieren…" wählen und `extension\willhaben-suchagent.xpi` aus dem
-   Programmordner auswählen. (Zum aktuellen Signierungsstatus siehe unten.)
+   Programmordner auswählen.
 4. `Willhaben-Suchagent starten.bat` doppelklicken. Es öffnet sich ein Fenster mit
    der Meldung, dass der Suchagent läuft — **dieses Fenster offen lassen**,
    solange du den Suchagenten benutzen willst.
@@ -39,7 +39,7 @@ Für Entwickler-/Quellcode-Informationen siehe [README.md](README.md).
 
 ## Installation — Linux
 
-1. Das Release-Paket (`Willhaben-Suchagent-1.0.0-linux-x86_64.tar.gz`) an einen
+1. Das Release-Paket (`Willhaben-Suchagent-1.0.1-linux-x86_64.tar.gz`) an einen
    beliebigen Ort entpacken, z. B. `~/Programme/Willhaben-Suchagent`.
 2. `./Einrichtung.sh` ausführen. Es ist kein `sudo` nötig. Dabei wird — sofern
    verfügbar — automatisch ein `systemd --user`-Autostart eingerichtet, sodass der
@@ -93,13 +93,9 @@ Ein Import überschreibt nichts Vorhandenes; bereits existierende Einträge
 
 ## Firefox-Erweiterung dauerhaft installieren
 
-Firefox verlangt für eine **dauerhafte** Installation normalerweise eine
-Signierung durch Mozilla (AMO). Die mitgelieferte `.xpi` ist für die Installation
-über "Add-on aus Datei installieren…" vorbereitet; ob sie ohne weitere Schritte
-dauerhaft bestehen bleibt, hängt vom Signierungsstatus des jeweiligen Release
-ab — siehe die Release Notes der jeweiligen Version für den genauen Stand.
-Es wird nicht empfohlen und nicht dokumentiert, Firefox-Sicherheitsfunktionen zu
-deaktivieren, um eine unsignierte Erweiterung zu erzwingen.
+Die mitgelieferte `.xpi` ist von Mozilla signiert und bleibt nach "Add-on aus
+Datei installieren…" dauerhaft installiert, auch nach einem Firefox-Neustart. Wer
+sie schon installiert hat, muss sie bei diesem Update nicht neu installieren.
 
 ## Das schwarze Fenster
 
@@ -121,7 +117,7 @@ Das bedeutet, dass die installierte lokale Verbindung (Native-Messaging-Host)
 älter ist als die installierte Erweiterung. Führe in diesem Fall die Einrichtung
 (`Einrichtung.bat`/`Einrichtung.sh`) erneut aus.
 
-## Bekannte Einschränkungen (Version 1.0.0)
+## Bekannte Einschränkungen (Version 1.0.1)
 
 - Nur der öffentliche Willhaben-Marktplatz; Auto & Motor, Immobilien und Jobs
   folgen erst nach V1.0.

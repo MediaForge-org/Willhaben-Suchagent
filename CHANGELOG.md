@@ -2,18 +2,23 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/).
 
-## [1.0.0] — Unreleased
+## [1.0.1] — 2027-01-01
+
+### Behoben
+
+- Alle 19 Marktplatz-Hauptkategorien sind wählbar; Suchlinks aus den bisher fehlenden
+  Kategorien und aus einteiligen Unterkategorien schlagen nicht mehr bei jeder Prüfung fehl.
+
+- Die Release-Pakete enthalten jetzt die von Mozilla signierte Firefox-Erweiterung
+  (unverändert Version 1.0.0).
+
+## [1.0.0] — 2026-08-18
 
 Erster V1.0-Release: öffentlicher Willhaben-Marktplatz, Live-Suchen, präzise tiefe
 Kategoriepfade, Willhaben-Suchlink-Import, Templates, Desktop-Sound, ntfy/Discord/
 E-Mail mit wiederverwendbaren Benachrichtigungszielen, Firefox-Popup/-Dashboard,
 Backup/Restore, portable Windows-/Linux-Release-Pakete ohne benötigtes Python/Node
 beim Endbenutzer.
-
-### Behoben
-
-- Alle 19 Marktplatz-Hauptkategorien sind wählbar; Suchlinks aus den bisher fehlenden
-  Kategorien und aus einteiligen Unterkategorien schlagen nicht mehr bei jeder Prüfung fehl.
 
 ### Hinzugefügt
 

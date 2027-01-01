@@ -88,7 +88,7 @@ try {
         Assert-True ($health.status -eq "ok") "Health status is ok"
 
         $status = Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/v1/status" -TimeoutSec 5
-        Assert-True ($status.app_version -eq "1.0.0") "app_version is 1.0.0 (was: $($status.app_version))"
+        Assert-True ($status.app_version -eq "1.0.1") "app_version is 1.0.1 (was: $($status.app_version))"
 
         Write-Host "=== 4: Single-instance guard ==="
         $secondProcess = Start-Process -FilePath $agentExe -PassThru -WindowStyle Hidden -Wait
